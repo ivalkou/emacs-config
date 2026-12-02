@@ -1041,6 +1041,10 @@ Keep the buffer hidden and show build status unless VISIBLE is non-nil."
                          ,(format "platform connect %s"
                                   (plist-get destination :id))]))
             (append base
+                    ;; Bypass synthetic Swift Task threads on device: LLDB can
+                    ;; stop on one while Dape has no stopped thread to select.
+                    `(:initCommands
+                      ["settings set target.experimental.swift-tasks-plugin-enabled false"])
                     `(:attachCommands
                       [,(format "device select %s" core-id)
                        ,(format "script import lldb, pathlib; pid = pathlib.Path(%S).read_text().strip(); lldb.debugger.HandleCommand('device process attach -p ' + pid)"
